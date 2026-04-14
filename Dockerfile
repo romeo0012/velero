@@ -16,8 +16,8 @@
 FROM --platform=$BUILDPLATFORM golang:1.22.10-bookworm AS velero-builder
 
 ARG GOPROXY
-ARG BIN
-ARG PKG
+ARG PKG=github.com/vmware-tanzu/velero
+ARG BIN=velero
 ARG VERSION
 ARG REGISTRY
 ARG GIT_SHA
@@ -25,6 +25,9 @@ ARG GIT_TREE_STATE
 ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT
+
+ENV PKG=${PKG}
+ENV BIN=${BIN}
 
 ENV CGO_ENABLED=0 \
     GO111MODULE=on \
@@ -47,8 +50,9 @@ RUN mkdir -p /output/usr/bin && \
     go clean -modcache -cache
 
 # Restic binary build section
-FROM --platform=$BUILDPLATFORM golang:1.22.10-bookworm AS restic-builder
+FROM --platform=$BUILDPLATFORM golang:1.23-bookworm AS restic-builder
 
+ARG GOPROXY
 ARG BIN
 ARG TARGETOS
 ARG TARGETARCH
@@ -66,7 +70,7 @@ COPY . /go/src/github.com/vmware-tanzu/velero
 
 RUN mkdir -p /output/usr/bin && \
     export GOARM=$(echo "${GOARM}" | cut -c2-) && \
-    /go/src/github.com/vmware-tanzu/velero/hack/build-restic.sh && \
+    BIN=restic /go/src/github.com/vmware-tanzu/velero/hack/build-restic.sh && \
     go clean -modcache -cache
 
 # Velero image packing section
