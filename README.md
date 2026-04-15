@@ -5,8 +5,8 @@ curl -LO https://github.com/vmware-tanzu/velero/releases/download/v1.18.0/velero
 # Credentials file (AWS příklad)
 cat > credentials-velero <<EOF
 [default]
-aws_access_key_id = GHLZM37198DGB3M8V7TI
-aws_secret_access_key = nd_T_yxdL9b4uYSYQbPpglqExh9aYiJv57Ib8R_E
+aws_access_key_id = ...
+aws_secret_access_key = ...
 EOF
 
 elero install \
